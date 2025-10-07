@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.11.35208.52
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OBBS-Pairing", "OBBS-Pairing.csproj", "{B2146530-5909-4425-8F75-8403B72D0862}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B2146530-5909-4425-8F75-8403B72D0862}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2146530-5909-4425-8F75-8403B72D0862}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2146530-5909-4425-8F75-8403B72D0862}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2146530-5909-4425-8F75-8403B72D0862}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {151CEB72-4296-45B8-BF93-975EBA428BD7}
+	EndGlobalSection
+EndGlobal

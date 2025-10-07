@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "OBBS-Pairing": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}
