@@ -10,12 +10,14 @@ using System.Text.Unicode;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using System.Collections.Generic;
-
-Console.WriteLine("Starting OBBS Pairing");
 ///////////////////////////////////
 
-string host = "localhost";
-int port = 3306;
+//string[] args = Environment.GetCommandLineArgs();
+
+Console.WriteLine("Starting OBBS Pairing");
+
+string host = "136.49.105.220";
+int port = 33499;
 string user = "obbsweb";
 string pass = "obbsweb";
 string[] dbs = new string[2];
@@ -43,7 +45,23 @@ var idjsonprimitive = new
 
 Console.WriteLine("Press \"I\" to run incremental assaignment from ITIS on " + host + ":" + port.ToString());
 Console.WriteLine("Press \"G\" to run incremental assaignment from GBIF on " + host + ":" + port.ToString());
-string action = Console.ReadKey().Key.ToString();
+string action;
+
+try
+{
+    if (args[0] != null || args[1] != null)
+    {
+        action = "A";
+    }
+    else
+    {
+        action = Console.ReadKey().Key.ToString();
+    }
+}
+catch (Exception)
+{
+    action = Console.ReadKey().Key.ToString();
+}
 
 MySqlConnection conn1 = new MySqlConnection("Server=" + host + "; Port=" + port.ToString() + "; Database=" + dbs[0] + "; User=" + user + "; Password=" + pass);
 
@@ -53,8 +71,7 @@ using HttpClient client = new HttpClient();
 
 conn1.Open();
 
-conn2.Open();
-
+//conn2.Open();
 if (action == "I") {
     Console.WriteLine("");
     Console.WriteLine("Running action I");
@@ -62,12 +79,42 @@ if (action == "I") {
         Action(i);
     }
 } else if (action == "G") {
-    conn2.Close();
+    //conn2.Close();
     Console.WriteLine("");
     Console.WriteLine("Running action G");
-    for (int i = 0; i < MAXSPECIESINDEX; i++)
+    Console.WriteLine("Input Row Number Start: (Input only an integer between 1 and 100,000 then press enter)");
+    int ind = Convert.ToInt32(Console.ReadLine());
+    Console.WriteLine("Input Row Number End: (Input only an integer between 1 and 100,000 then press enter)");
+    int ind2 = Convert.ToInt32(Console.ReadLine());
+    for (int i = ((ind*100)-100); i < (ind2*100); i++)
     {
         Action2(i);
+    }
+    Console.WriteLine("Complete- Please record this in the compute assaignment spreadsheet.");
+    Console.WriteLine("Press enter to close.");
+} else if (action == "A") {
+    Console.WriteLine("");
+    Console.WriteLine("Running action G variant A");
+    int ind2 = int.Parse(args[0]);
+    int ind1 = int.Parse(args[1]);
+    //Console.WriteLine(ind2);
+    //Console.WriteLine(ind1);
+    Console.WriteLine("starting at " + (((ind2 + (-10 + 10 * ind1)) * 100) - 100).ToString());
+    Console.WriteLine("going to " + (((ind2 + (-11 + 10 * ind1)) + 10) * 100).ToString());
+    for (int i = (((ind2+(-10 + 10 * ind1)) * 100) - 100); i < (((ind2+ (-11 + 10 * ind1)) + 10) * 100); i++)
+    {
+        Action2(i);
+    }
+}
+else if (action == "B")
+{
+    Console.WriteLine("");
+    Console.WriteLine("Running action G variant B");
+    string stri = Console.ReadLine();
+    for (int i = Convert.ToInt32(stri); i < MAXSPECIESINDEX; i++)
+    {
+        Action2(i);
+        Console.WriteLine("Most recently written GBIF: " + i.ToString());
     }
 }
 
@@ -235,6 +282,11 @@ void Action2(int i = 0) {
     Console.WriteLine(json.GetProperty("ScientificName") + " updated to GBIF " + gbif.ToString());
 
     reader.Close();
+}
+
+void Action2a(int i = 0)
+{
+    Action2(i);
 }
 
 string encodeutf8(string str) {
