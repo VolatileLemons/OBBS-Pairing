@@ -43,8 +43,12 @@ var idjsonprimitive = new
     WoRMS = 0
 };
 
-Console.WriteLine("Press \"I\" to run incremental assaignment from ITIS on " + host + ":" + port.ToString());
-Console.WriteLine("Press \"G\" to run incremental assaignment from GBIF on " + host + ":" + port.ToString());
+//Console.WriteLine("Press \"I\" to run incremental assaignment from ITIS on " + host + ":" + port.ToString());
+//Console.WriteLine("Press \"G\" to run incremental assaignment from GBIF on " + host + ":" + port.ToString());
+
+Console.WriteLine("VERSION 2: No input required - The program automatically updates with the required information.");
+Console.WriteLine("There may be 404 errors at times or even periods of just 404s, nothing is wrong - those are intentional.");
+
 string action;
 
 try
@@ -329,24 +333,57 @@ void Action2a(int i = 0)
 
 void ActionVer2()
 {
-    Console.WriteLine("RETUNRED BEFORE IMCOMPLETE SECTION");
-    return;
+    //Console.WriteLine("RETUNRED BEFORE IMCOMPLETE SECTION");
+    //return;
     //select largest "unclaimed" number range
     string sql = "SELECT `gbif` FROM `initrowclaims` WHERE `claimed` = 1 ORDER BY `initrowclaims`.`gbif` DESC LIMIT 1;";
-
     MySqlCommand command = new MySqlCommand(sql, conn1);
     MySqlDataReader reader = command.ExecuteReader();
     int i = 0;
     while (reader.Read())
     {
         //Console.WriteLine($"gbif: {reader["gbif"]}");
-        i = 0;
-        sql = "";
+        i = (int)reader["gbif"];
     }
     reader.Close();
-
+    if (i > 10000000)
+    {
+        Console.WriteLine("Inital database population is complete thank you for your help!");
+        return;
+    }
+    i += 1;
+    Console.WriteLine("Now running database population starting at: " + i.ToString());
+    while (i <= 10000000)
+    {
+        reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            //Console.WriteLine($"gbif: {reader["gbif"]}");
+            i = (int)reader["gbif"]+1;
+        }
+        reader.Close();
+        try
+        {
+            Claim(i);
+        }
+        catch (Exception)
+        {
+            Console.WriteLine("Uh oh! You started the program RIGHT after someone else - you'll be given an offset of 1.");
+            i++;
+        }
+        Action2(i);
+        i++;
+    }
     //run action 2 using range
 
+}
+
+void Claim(int i)
+{
+    string sql = "INSERT INTO `initrowclaims` (`gbif`, `claimed`, `complete`, `claimip`, `timestamp`) VALUES (" + i.ToString() + ", '1', '1', '0', '0');";
+    MySqlCommand command = new MySqlCommand(sql, conn1);
+    MySqlDataReader reader = command.ExecuteReader();
+    reader.Close();
 }
 
 void initclaimtracker(int i, MySqlConnection conn3)
@@ -409,7 +446,7 @@ string encodeascii(string str) {
     return decodedString;
 }
 ///////////////////////////////////
-if (action != "VER2")
+//if (action != "VER2")
 {
     Console.ReadKey();
 }
