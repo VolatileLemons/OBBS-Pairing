@@ -55,12 +55,13 @@ try
     }
     else
     {
-        action = Console.ReadKey().Key.ToString();
+        //action = Console.ReadKey().Key.ToString();
     }
 }
 catch (Exception)
 {
-    action = Console.ReadKey().Key.ToString();
+    Console.WriteLine("SKIPPING READKEY");
+    //action = Console.ReadKey().Key.ToString();
 }
 
 MySqlConnection conn1 = new MySqlConnection("Server=" + host + "; Port=" + port.ToString() + "; Database=" + dbs[0] + "; User=" + user + "; Password=" + pass);
@@ -71,14 +72,24 @@ using HttpClient client = new HttpClient();
 
 conn1.Open();
 
+action = "VER2";
+
+Thread[] threads = new Thread[10000];
+
 //conn2.Open();
-if (action == "I") {
+//check action
+#region
+if (action == "I")
+{
     Console.WriteLine("");
     Console.WriteLine("Running action I");
-    for (int i = 0; i < MAXSPECIESINDEX; i++) {
+    for (int i = 0; i < MAXSPECIESINDEX; i++)
+    {
         Action(i);
     }
-} else if (action == "G") {
+}
+else if (action == "G")
+{
     //conn2.Close();
     Console.WriteLine("");
     Console.WriteLine("Running action G");
@@ -86,13 +97,15 @@ if (action == "I") {
     int ind = Convert.ToInt32(Console.ReadLine());
     Console.WriteLine("Input Row Number End: (Input only an integer between 1 and 100,000 then press enter)");
     int ind2 = Convert.ToInt32(Console.ReadLine());
-    for (int i = ((ind*100)-100); i < (ind2*100); i++)
+    for (int i = ((ind * 100) - 100); i < (ind2 * 100); i++)
     {
         Action2(i);
     }
     Console.WriteLine("Complete- Please record this in the compute assaignment spreadsheet.");
     Console.WriteLine("Press enter to close.");
-} else if (action == "A") {
+}
+else if (action == "A")
+{
     Console.WriteLine("");
     Console.WriteLine("Running action G variant A");
     int ind2 = int.Parse(args[0]);
@@ -101,7 +114,7 @@ if (action == "I") {
     //Console.WriteLine(ind1);
     Console.WriteLine("starting at " + (((ind2 + (-10 + 10 * ind1)) * 100) - 100).ToString());
     Console.WriteLine("going to " + (((ind2 + (-11 + 10 * ind1)) + 10) * 100).ToString());
-    for (int i = (((ind2+(-10 + 10 * ind1)) * 100) - 100); i < (((ind2+ (-11 + 10 * ind1)) + 10) * 100); i++)
+    for (int i = (((ind2 + (-10 + 10 * ind1)) * 100) - 100); i < (((ind2 + (-11 + 10 * ind1)) + 10) * 100); i++)
     {
         Action2(i);
     }
@@ -117,6 +130,31 @@ else if (action == "B")
         Console.WriteLine("Most recently written GBIF: " + i.ToString());
     }
 }
+else if (action == "VER2")
+{
+    ActionVer2();
+}
+else if (action == "INIT2")
+{
+    for (int i1 = 0; i1 < 1260; i1++)
+    {
+        /*threads[i1] = new Thread(() =>
+        {
+            Console.WriteLine("RAN" + i1.ToString());
+            //Thread.CurrentThread.IsBackground = false;
+            initclaimtrackerT(0+i1);
+            Console.WriteLine("RAN" + i1.ToString());
+        });
+        threads[i1].Start();
+        Console.WriteLine("AAAAAAAAAAAAAAAAAAAAAA");*/
+        //initclaimtrackerT(i);
+        //initclaimtracker(i1);
+
+        initclaimtrackerT2(i1);
+    }
+    //Console.WriteLine("ALLSTA");
+}
+#endregion
 
 void Action(int i = 0) {
     Console.WriteLine("THIS SHOULD NOT BE USED IT WILL OVERWRITE ORGANISM TABLE");
@@ -289,6 +327,74 @@ void Action2a(int i = 0)
     Action2(i);
 }
 
+void ActionVer2()
+{
+    Console.WriteLine("RETUNRED BEFORE IMCOMPLETE SECTION");
+    return;
+    //select largest "unclaimed" number range
+    string sql = "SELECT `gbif` FROM `initrowclaims` WHERE `claimed` = 1 ORDER BY `initrowclaims`.`gbif` DESC LIMIT 1;";
+
+    MySqlCommand command = new MySqlCommand(sql, conn1);
+    MySqlDataReader reader = command.ExecuteReader();
+    int i = 0;
+    while (reader.Read())
+    {
+        //Console.WriteLine($"gbif: {reader["gbif"]}");
+        i = 0;
+        sql = "";
+    }
+    reader.Close();
+
+    //run action 2 using range
+
+}
+
+void initclaimtracker(int i, MySqlConnection conn3)
+{
+    string sql = "INSERT INTO `initrowclaims` (`gbif`, `claimed`, `complete`, `claimip`, `timestamp`) VALUES ("+ i.ToString() + ", '1', '1', '0', '0');";
+    MySqlCommand command = new MySqlCommand(sql, conn3);
+    MySqlDataReader reader = command.ExecuteReader();
+    reader.Close();
+}
+
+void initclaimtrackerT(int i)
+{
+    Console.WriteLine("ran" + i.ToString());
+    MySqlConnection conn3 = new MySqlConnection("Server=" + host + "; Port=" + port.ToString() + "; Database=" + dbs[0] + "; User=" + user + "; Password=" + pass);
+    conn3.Open();
+    for (int i2 = 1; i2 < 1000; i2++)
+    {
+        Console.WriteLine((i * 1000).ToString() + "+" + i2.ToString());
+        initclaimtracker((i * 1000) + i2, conn3);
+        Console.WriteLine((i * 1000) + i2);
+    }
+    conn3.Close();
+}
+
+void initclaimtrackerT2(int i)
+{
+    string sql = "";
+    Console.WriteLine("ran" + i.ToString());
+    for (int i2 = 0; i2 < 500; i2++)
+    {
+        sql += "INSERT INTO `initrowclaims` (`gbif`, `claimed`, `complete`, `claimip`, `timestamp`) VALUES (" + (i * 1000 + i2).ToString() + ", '1', '1', '0', '0');";
+    }
+    Console.WriteLine(sql);
+    MySqlCommand command = new MySqlCommand(sql, conn1);
+    MySqlDataReader reader = command.ExecuteReader();
+    reader.Close();
+    Console.WriteLine("done");
+    for (int i2 = 500; i2 < 1000; i2++)
+    {
+        sql += "INSERT INTO `initrowclaims` (`gbif`, `claimed`, `complete`, `claimip`, `timestamp`) VALUES (" + (i * 1000 + i2).ToString() + ", '1', '1', '0', '0');";
+    }
+    Console.WriteLine(sql);
+    command = new MySqlCommand(sql, conn1);
+    reader = command.ExecuteReader();
+    reader.Close();
+}
+
+
 string encodeutf8(string str) {
     UTF8Encoding utf8 = new UTF8Encoding();
     Byte[] encodedBytes = utf8.GetBytes(str);
@@ -303,4 +409,7 @@ string encodeascii(string str) {
     return decodedString;
 }
 ///////////////////////////////////
-Console.ReadKey();
+if (action != "VER2")
+{
+    Console.ReadKey();
+}
